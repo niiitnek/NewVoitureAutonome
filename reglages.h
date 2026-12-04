@@ -1,0 +1,78 @@
+#ifndef REGLAGES_H
+#define REGLAGES_H
+
+// =====================================================================
+//  TOUS LES RÉGLAGES DE LA VOITURE RÉELLE SONT ICI.
+//  On les ajuste avec les modes de test (voir LISEZMOI.md), dans l'ordre :
+//  test-lidar, puis test-servo, puis test-moteur (ROUES EN L'AIR).
+// =====================================================================
+
+namespace Reglages {
+
+// ---------------- Lidar ----------------
+// Convention du programme (la même que le simulateur) :
+//   case 180 = devant, 270 = gauche, 90 = droite, 0 = derrière.
+// Le RPLidar compte ses angles dans le sens des aiguilles d'une montre :
+// il faut donc les inverser.
+constexpr bool LIDAR_INVERSER = true;   // VÉRIFIÉ le 04/12 : droite = 90°, gauche ~270° (capteur)
+// Degrés à ajouter si le 0° du lidar ne pointe pas vers l'avant de la voiture.
+// test-lidar : main devant la voiture -> "obstacle le plus proche" doit être vers 0°.
+constexpr int  LIDAR_DECALAGE = 0;
+// En dessous (mm) : c'est la voiture elle-même (mât, câbles, roues) -> ignoré.
+constexpr int  LIDAR_DISTANCE_MIN = 200;   // mesuré le 04/12 : la voiture se voit à ~150 mm
+// Au-delà (mm) : on considère que c'est "loin".
+constexpr int  LIDAR_DISTANCE_MAX = 6000;
+// Zone aveugle à l'arrière (fils du robot derrière le lidar) : on ne garde que
+// l'avant et les 2/3 avant de chaque côté, soit de -120° à +120°.
+// Tout ce qui est au-delà de cet angle (vers l'arrière) est ignoré.
+constexpr int  LIDAR_ANGLE_VISIBLE = 120;
+
+// ---------------- Servo de direction ----------------
+// Largeur d'impulsion au neutre et amplitude, en millisecondes.
+// L'an dernier : 1.45 au neutre. Commencer avec une PETITE amplitude :
+// si le servo force en butée (il grogne), la réduire.
+constexpr double SERVO_NEUTRE_MS    = 1.50;
+constexpr double SERVO_AMPLITUDE_MS = 0.30;
+// direction > 0 doit faire tourner À GAUCHE. Sinon : mettre true.
+constexpr bool   SERVO_INVERSER     = false;
+// Numéro du pwmchip (-1 = recherche automatique) et canal (GPIO18 = canal 2).
+constexpr int    SERVO_PWMCHIP      = -1;
+constexpr int    SERVO_CANAL        = 2;
+
+// ---------------- Moteur (MD04 en I2C) ----------------
+constexpr int    MOTEUR_BUS_I2C     = 1;      // /dev/i2c-1
+constexpr int    MOTEUR_ADRESSE     = 0x58;
+// vitesse > 0 doit faire AVANCER. Confirmé le 04/12 : sans inversion, +0.10 fait reculer.
+constexpr bool   MOTEUR_INVERSER    = true;
+// Registre 3 du MD04 : 0 = réaction immédiate, 255 = 8 s pour atteindre la
+// pleine vitesse. L'an dernier : 100 (environ 3 s), beaucoup trop mou.
+constexpr int    MOTEUR_ACCELERATION = 20;
+// Plafond absolu, quoi que demande le comportement (1 = pleine puissance).
+constexpr double VITESSE_PLAFOND    = 0.35;
+
+// ---------------- Sécurité ----------------
+// Sans nouvelle trame lidar pendant ce temps (ms), la voiture s'arrête.
+constexpr int    CHIEN_DE_GARDE_MS  = 400;
+
+// ---------------- Comportement EviterObstacles ----------------
+// Distances en mm, MESURÉES DEPUIS LE LIDAR (pas depuis le pare-chocs).
+// À adapter à la vraie voiture : mesurer la distance lidar -> avant.
+constexpr double DEMI_LARGEUR_COULOIR = 130;   // voiture 17,5 cm (mesuré le 04/12) : 87,5 mm + 4 cm de marge
+constexpr double DISTANCE_LIBRE   = 2000;  // au-delà : vitesse maximale
+constexpr double DISTANCE_RECUL   = 350;   // en dessous devant : marche arrière
+// Avant de la voiture à 10 cm du lidar (mesuré le 04/12). Obstacle plus près que ça
+// dans l'axe : trop tard pour l'éviter en tournant -> marche arrière même si un côté est libre.
+constexpr double DISTANCE_COLLE   = 250;   // 15 cm devant le nez
+constexpr double DISTANCE_REPRISE = 700;   // dégagement suffisant : on repart
+constexpr double DISTANCE_ARRIERE = 300;   // obstacle derrière : on arrête de reculer
+constexpr int    DUREE_RECUL_MAX_MS = 1200;  // lidar aveugle derrière : reculs courts
+constexpr double VITESSE_MAX      = 0.30;
+constexpr double VITESSE_MIN      = 0.15;  // roues en l'air ça tourne dès 0.08 (04/12) ; marge pour le poids au sol, à vérifier au sol
+constexpr double VITESSE_RECUL    = 0.18;
+constexpr int    ANGLE_BRAQUAGE_MAX = 30;  // cap (degrés) qui donne direction = 1
+constexpr double PENALITE_VIRAGE  = 8;     // mm par degré : préfère aller tout droit
+constexpr double LISSAGE_DIRECTION = 0.5;  // 0 = pas de lissage, 0.9 = très lissé
+
+} // namespace Reglages
+
+#endif // REGLAGES_H
