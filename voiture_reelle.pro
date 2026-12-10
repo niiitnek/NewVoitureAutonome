@@ -16,7 +16,11 @@ SOURCES += \
     eviterobstacles.cpp \
     correcteur.cpp \
     correcteurproportionnel.cpp \
-    correcteurpid.cpp
+    correcteurpid.cpp \
+    suivrecouloir.cpp \
+    tfmini.cpp \
+    batterie.cpp \
+    barregraphe.cpp
 
 HEADERS += \
     reglages.h \
@@ -31,7 +35,11 @@ HEADERS += \
     eviterobstacles.h \
     correcteur.h \
     correcteurproportionnel.h \
-    correcteurpid.h
+    correcteurpid.h \
+    suivrecouloir.h \
+    tfmini.h \
+    batterie.h \
+    barregraphe.h
 
 # RPLidar (chemins donnés par le wiki, pour la chaîne de compilation de l'IUT)
 unix:!macx: LIBS += -L/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/output/Linux/Release/ -lsl_lidar_sdk

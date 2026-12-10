@@ -10,7 +10,7 @@ using namespace std;
 //   port 4321 : Pi -> PC  "d0;d1;...;d359"   (mm, case 180 = devant, 270 = gauche)
 //   port 1234 : Pi -> PC  "vitesse;angle"    PC -> Pi  "START" / "STOP"
 //               (ton interface y ouvre DEUX connexions : voiture et boutons)
-//   port 1235 : batterie (le port est ouvert, mais la batterie n'est pas lue : rien n'est envoyé)
+//   port 1235 : Pi -> PC  "tension"          (volts, ex. "7.84", une fois par seconde)
 // Chaque trame est une QString envoyée par QDataStream (Qt_5_0).
 
 class Materiel : public QObject
@@ -28,9 +28,15 @@ public:
     // false si un des trois ports n'a pas pu s'ouvrir (autre programme encore lancé ?)
     bool supervisionOk() const;
 
+    // true entre ON (START) et OFF (STOP)
+    bool enMarche() const { return marche; }
+
 public slots:
     // En slot pour que le comportement puisse s'y connecter avec connect()
     virtual void deplacer(double vitesse, double angle)=0;
+    // Nouvelle tension de batterie (volts, -1 = inconnue) : envoi sur le port 1235,
+    // et arrêt si elle passe sous Reglages::BATTERIE_MINI en roulant.
+    void majBatterie(double volts);
 signals:
     //Prévenir les autres classes (la stratégie) que le tableau lidar est à jour.
     void newDistances();
@@ -45,6 +51,9 @@ protected :
     // Autorisation de rouler. false au démarrage : la voiture attend le START (bouton ON).
     // Les classes filles doivent la respecter dans deplacer().
     bool marche = false;
+
+    // Dernière tension de batterie connue (moyenne), -1 = jamais lue
+    double tensionBatterie = -1;
 
 private slots:
     void envoyerLidar();                                // sur newDistances

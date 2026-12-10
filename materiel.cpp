@@ -2,6 +2,7 @@
 #include <QStringList>
 #include <QNetworkInterface>
 #include <QDebug>
+#include "reglages.h"
 
 Materiel::Materiel()
 {
@@ -74,6 +75,16 @@ void Materiel::recevoirSupervision(QString message)
 {
     message = message.trimmed();
     if (message == "START") {
+        // Batterie trop faible (ou illisible) : on ne démarre pas
+        if (tensionBatterie < 0 && Reglages::BATTERIE_OBLIGATOIRE) {
+            qWarning() << "START REFUSÉ : batterie illisible (MCP3021 en 0x49). Voir BATTERIE_OBLIGATOIRE dans reglages.h.";
+            return;
+        }
+        if (tensionBatterie >= 0 && tensionBatterie < Reglages::BATTERIE_MINI) {
+            qWarning().noquote() << QString("START REFUSÉ : batterie à %1 V, il faut au moins %2 V. Recharge-la.")
+                                    .arg(tensionBatterie, 0, 'f', 2).arg(Reglages::BATTERIE_MINI, 0, 'f', 1);
+            return;
+        }
         marche = true;
         qInfo().noquote() << "START reçu : la voiture roule (" + nomComportement + ").";
     }
@@ -83,6 +94,20 @@ void Materiel::recevoirSupervision(QString message)
         qInfo() << "STOP reçu : arrêt.";
     }
     else qInfo().noquote() << "Message inconnu reçu :" << message;
+}
+
+// Port 1235 : "tension" en volts. Sous le seuil en roulant : arrêt.
+void Materiel::majBatterie(double volts)
+{
+    tensionBatterie = volts;
+    if (volts < 0) return;
+    serveurBatterie.sendDatas(QString::number(volts, 'f', 2));
+    if (marche && volts < Reglages::BATTERIE_MINI) {
+        marche = false;
+        deplacer(0, 0);
+        qWarning().noquote() << QString("BATTERIE FAIBLE (%1 V < %2 V) : arrêt. Recharge-la avant de relancer.")
+                                .arg(volts, 0, 'f', 2).arg(Reglages::BATTERIE_MINI, 0, 'f', 1);
+    }
 }
 
 // Sécurité : si une connexion de l'interface se perd, la voiture s'arrête.

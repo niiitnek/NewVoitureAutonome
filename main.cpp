@@ -3,11 +3,14 @@
 #include <QDebug>
 #include <QFile>
 #include <QDir>
+#include <QElapsedTimer>
 #include <csignal>
 #include <atomic>
 #include "materielreel.h"
 #include "eviterobstacles.h"
 #include "correcteurpid.h"
+#include "suivrecouloir.h"
+#include "reglages.h"
 
 // =====================================================================
 //  Un seul programme, plusieurs modes (argument de la ligne de commande) :
@@ -16,7 +19,9 @@
 //    ./voiture_reelle test-moteur    avance / recule doucement     (ROUES EN L'AIR)
 //    ./voiture_reelle test-decision  calcule la conduite, braque, mais NE ROULE PAS
 //    ./voiture_reelle test-pid [Kp Ki Kd]  braque avec un PID selon gauche/droite du lidar, NE ROULE PAS
-//    ./voiture_reelle                conduite normale, attend ON (START) de ton interface
+//    ./voiture_reelle test-conduite [vmax Kp Ki Kd]  conduite PI calculée et affichée, NE ROULE PAS
+//    ./voiture_reelle [rouler [vmax Kp Ki Kd]]  conduite PI sur piste, attend ON (START) de ton interface
+//    ./voiture_reelle rouler-evitement  ancienne conduite (EviterObstacles), attend ON
 //  Dans Qt Creator : Projets > Exécuter > Arguments de la ligne de commande.
 //  Ctrl+C (ou le bouton stop) arrête le moteur proprement.
 // =====================================================================
@@ -73,7 +78,7 @@ int main(int argc, char *argv[])
     EviterObstacles comportement(d);
 
     if (mode == "test-lidar") {
-        int compteur = 0;
+        static int compteur = 0;   // static : la variable doit survivre à la fin du bloc
         QObject::connect(&materiel, &Materiel::newDistances, [&] {
             if (++compteur % 5) return;          // 2 affichages par seconde
             int iMin = -1;
@@ -128,7 +133,7 @@ int main(int argc, char *argv[])
     }
     else if (mode == "test-decision") {
         // marche reste à false : MaterielReel force la vitesse à 0, seul le servo bouge
-        int compteur = 0;
+        static int compteur = 0;   // static : la variable doit survivre à la fin du bloc
         QObject::connect(&materiel, &Materiel::newDistances, &comportement, &Comportement::process);
         QObject::connect(&comportement, &Comportement::deplacer, &materiel, &Materiel::deplacer);
         QObject::connect(&comportement, &Comportement::deplacer, [&](double v, double dir) {
@@ -148,10 +153,10 @@ int main(int argc, char *argv[])
         //   0 = centrée ; négative = plus de place à GAUCHE ; positive = plus de place à DROITE.
         // Consigne 0 -> erreur = -mesure : plus de place à gauche => erreur > 0 => braque à gauche.
         const double kp = argc > 2 ? QString(argv[2]).toDouble() : 1.5;
-        const double ki = argc > 3 ? QString(argv[3]).toDouble() : 0.0;
-        const double kd = argc > 4 ? QString(argv[4]).toDouble() : 0.1;
+        const double ki = argc > 3 ? QString(argv[3]).toDouble() : 0.3;   // PI choisi le 10/12
+        const double kd = argc > 4 ? QString(argv[4]).toDouble() : 0.0;   // D ajouté plus tard
         auto pid = new CorrecteurPID(0.0, kp, ki, kd, &materiel);
-        int compteur = 0;
+        static int compteur = 0;   // static : la variable doit survivre à la fin du bloc
 
         // Moyenne des distances valides entre deux angles voiture (positif = gauche)
         auto moyenne = [&](int de, int a) {
@@ -185,11 +190,69 @@ int main(int argc, char *argv[])
         qInfo().noquote() << QString("Test PID (Kp=%1 Ki=%2 Kd=%3) : la voiture NE ROULE PAS.").arg(kp).arg(ki).arg(kd);
         qInfo() << "Approche un carton à DROITE : les roues doivent tourner à GAUCHE (et inversement).";
     }
-    else {
+    else if (mode == "rouler" || mode == "test-conduite") {
+        // Conduite PI. Arguments facultatifs : vitesse max, Kp, Ki, Kd
+        const bool pourDeVrai = (mode == "rouler");
+        const double vmax = argc > 2 ? QString(argv[2]).toDouble() : Reglages::PI_VITESSE_MAX;
+        const double kp   = argc > 3 ? QString(argv[3]).toDouble() : Reglages::PI_KP;
+        const double ki   = argc > 4 ? QString(argv[4]).toDouble() : Reglages::PI_KI;
+        const double kd   = argc > 5 ? QString(argv[5]).toDouble() : Reglages::PI_KD;
+        auto conduite = new SuivreCouloir(d, vmax, kp, ki, kd, &materiel);
+        static int compteur = 0;   // static : la variable doit survivre à la fin du bloc
+        static bool etaitEnMarche = false;
+        QObject::connect(&materiel, &Materiel::newDistances, conduite, [&, conduite, pourDeVrai] {
+            // À l'arrêt (avant ON ou après OFF) : PI et rampe remis à zéro,
+            // sinon la voiture partirait d'un coup au prochain ON
+            if (pourDeVrai && !materiel.enMarche()) {
+                conduite->reinitialiser();
+                if (etaitEnMarche) qInfo() << "OFF : PI et rampe remis à zéro.";
+                etaitEnMarche = false;
+            } else etaitEnMarche = true;
+            conduite->arriere = materiel.distanceArriere();   // TFmini arrière, utilisé en recul
+            conduite->process();
+        });
+        QObject::connect(conduite, &Comportement::deplacer, &materiel, &Materiel::deplacer);
+        QObject::connect(conduite, &Comportement::deplacer, [&, conduite, pourDeVrai] {
+            static QElapsedTimer horloge;        // trames lidar par seconde (diagnostic)
+            static int trames = 0;
+            if (!horloge.isValid()) horloge.start();
+            trames++;
+            if (++compteur % 5) return;          // 2 affichages par seconde (aussi avant ON, pour le diagnostic)
+            int points = 0;
+            for (int v : d) if (v > 0) points++;
+            double hz = trames * 1000.0 / qMax<qint64>(1, horloge.restart());
+            trames = 0;
+            qInfo().noquote() << QString("%11 %12 pts %13 tr/s | ").arg(materiel.enMarche() ? "ON " : "off")
+                                 .arg(points, 3).arg(hz, 4, 'f', 1)
+                              + QString("%1 | arrière %10 | devant %2 mm | gauche %3 | droite %4 | P %5 I %6 | direction %7 (%8) | vitesse %9")
+                                 .arg(conduite->etat(), -6)
+                                 .arg(conduite->devant, 5, 'f', 0).arg(conduite->gauche, 5, 'f', 0)
+                                 .arg(conduite->droite, 5, 'f', 0)
+                                 .arg(conduite->pid.termeP, 5, 'f', 2).arg(conduite->pid.termeI, 5, 'f', 2)
+                                 .arg(conduite->direction, 5, 'f', 2)
+                                 .arg(conduite->direction > 0.1 ? "gauche" : conduite->direction < -0.1 ? "droite" : "tout droit")
+                                 .arg(conduite->vitesse, 5, 'f', 2)
+                                 .arg(conduite->arriere > 0 ? QString::number(conduite->arriere) + " mm" : QString("rien"));
+        });
+        materiel.setComportement(QString("conduite PI, vmax %1, Kp %2 Ki %3 Kd %4").arg(vmax).arg(kp).arg(ki).arg(kd));
+        qInfo().noquote() << QString("Conduite PI : vitesse max %1 (min %2, recul sous %3 mm), Kp=%4 Ki=%5 Kd=%6")
+                             .arg(vmax).arg(Reglages::VITESSE_MIN).arg(Reglages::PI_DISTANCE_RECUL)
+                             .arg(kp).arg(ki).arg(kd);
+        if (pourDeVrai)
+            qInfo() << "Lance maintenant ton interface UiVoitureReelV2 sur le PC, puis ON.";
+        else
+            qInfo() << "Test de conduite : la voiture NE ROULE PAS (vitesse affichée = celle qu'elle voudrait).";
+    }
+    else if (mode == "rouler-evitement") {
         materiel.setComportement("EviterObstacles");
         QObject::connect(&materiel, &Materiel::newDistances, &comportement, &Comportement::process);
         QObject::connect(&comportement, &Comportement::deplacer, &materiel, &Materiel::deplacer);
         qInfo() << "Conduite normale : lance maintenant ton interface UiVoitureReelV2 sur le PC, puis ON.";
+    }
+    else {
+        qWarning().noquote() << "Mode inconnu :" << mode
+                             << "(test-lidar, test-servo, test-moteur, test-decision, test-pid, test-conduite, rouler, rouler-evitement)";
+        return 1;
     }
 
     if (!materiel.supervisionOk()) qWarning() << "ATTENTION : l'interface ne pourra pas se connecter (port déjà pris).";

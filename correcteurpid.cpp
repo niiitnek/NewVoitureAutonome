@@ -1,6 +1,8 @@
 #include "correcteurpid.h"
 #include <QtGlobal>
 
+static const double LIMITE_I = 0.3;   // le terme I seul braque au plus à 30 %
+
 CorrecteurPID::CorrecteurPID(double _consigne, double _kp, double _ki, double _kd, QObject *parent)
     : Correcteur(_consigne, parent), kp(_kp), ki(_ki), kd(_kd)
 {
@@ -27,7 +29,9 @@ double CorrecteurPID::process(double entree)
 
     // I, bornée pour ne pas accumuler à l'infini (« anti-emballement »)
     integrale += erreur * dt;
-    if (ki != 0) integrale = qBound(-1.0 / ki, integrale, 1.0 / ki);   // |Ki*intégrale| <= 1
+    // |Ki*intégrale| <= LIMITE_I : le terme I ne peut pas braquer à fond tout seul
+    // (sinon un petit déséquilibre gauche/droite qui dure finit en demi-tour)
+    if (ki != 0) integrale = qBound(-LIMITE_I / ki, integrale, LIMITE_I / ki);
     termeI = ki * integrale;
 
     // D

@@ -14,7 +14,7 @@ namespace Reglages {
 //   case 180 = devant, 270 = gauche, 90 = droite, 0 = derrière.
 // Le RPLidar compte ses angles dans le sens des aiguilles d'une montre :
 // il faut donc les inverser.
-constexpr bool LIDAR_INVERSER = false;   // VÉRIFIÉ le 04/12 : droite = 90°, gauche ~270° (capteur)
+constexpr bool LIDAR_INVERSER = true;  // voiture 192.168.1.15 : true
 // Degrés à ajouter si le 0° du lidar ne pointe pas vers l'avant de la voiture.
 // test-lidar : main devant la voiture -> "obstacle le plus proche" doit être vers 0°.
 constexpr int  LIDAR_DECALAGE = 0;
@@ -37,6 +37,9 @@ constexpr int TFMINI_GAUCHE       = 0x15;
 constexpr int TFMINI_AVANT_GAUCHE = 0x16;
 constexpr int TFMINI_AVANT_DROIT  = 0x17;
 constexpr int TFMINI_DROITE       = 0x18;
+// Seul le TFmini ARRIÈRE sert en conduite (choix d'Enzo, 10/12), et seulement en recul :
+// obstacle derrière plus près que ça (mm, depuis le capteur) -> on arrête de reculer.
+constexpr int TFMINI_ARRET_RECUL  = 200;
 
 // ---------------- Servo de direction ----------------
 // Largeur d'impulsion au neutre et amplitude, en millisecondes.
@@ -68,6 +71,22 @@ constexpr double VITESSE_PLAFOND    = 0.35;
 // Sans nouvelle trame lidar pendant ce temps (ms), la voiture s'arrête.
 constexpr int    CHIEN_DE_GARDE_MS  = 400;
 
+// ---------------- Batterie et barregraphe (VALIDÉS le 10/12 avec l'élément 3d) ----------------
+// Batterie : MCP3021 en I2C 0x49. Sous 7,5 V, START est refusé (demande d'Enzo),
+// et la voiture s'arrête si la moyenne passe sous ce seuil en roulant.
+constexpr int    BATTERIE_BUS        = 1;
+constexpr int    BATTERIE_ADRESSE    = 0x49;
+constexpr double BATTERIE_MINI       = 7.5;    // volts
+constexpr int    BATTERIE_PERIODE_MS = 1000;   // une mesure par seconde, envoyée sur le port 1235
+constexpr int    BATTERIE_MOYENNE    = 5;      // moyenne des 5 dernières mesures (5 s)
+// true : si la batterie ne peut pas être lue, START est refusé aussi.
+constexpr bool   BATTERIE_OBLIGATOIRE = true;
+// Barregraphe : carte 8 LED + 8 boutons, MCP23008 en I2C 0x20. LED allumée quand la sortie est à 0.
+constexpr int    BARRE_ADRESSE       = 0x20;
+constexpr bool   BARRE_LED_ACTIVE_A_HAUT = false;
+constexpr double BARRE_V_VIDE        = 6.0;    // 0 LED (même échelle que la jauge de la supervision)
+constexpr double BARRE_V_PLEINE      = 8.4;    // 8 LED
+
 // ---------------- Comportement EviterObstacles ----------------
 // Distances en mm, MESURÉES DEPUIS LE LIDAR (pas depuis le pare-chocs).
 // À adapter à la vraie voiture : mesurer la distance lidar -> avant.
@@ -92,6 +111,31 @@ constexpr double VITESSE_RECUL    = 0.18;
 constexpr int    ANGLE_BRAQUAGE_MAX = 30;  // cap (degrés) qui donne direction = 1
 constexpr double PENALITE_VIRAGE  = 3;     // mm par degré : préfère tout droit (était 8 : tournait trop tard)
 constexpr double LISSAGE_DIRECTION = 0.3;  // 0 = pas de lissage, 0.9 = très lissé (était 0.5 : braquait trop lentement)
+
+// ---------------- Conduite PI (SuivreCouloir, mode « rouler ») ----------------
+// Direction : PI validé en test-pid le 10/12 (D plus tard). Remplaçables en argument.
+constexpr double PI_KP = 1.5;
+constexpr double PI_KI = 0.3;
+constexpr double PI_KD = 0.0;
+// Secteurs comparés par le PI : de 30° à 90° de chaque côté (comme test-pid)
+constexpr int    PI_SECTEUR_DEBUT = 30;
+constexpr int    PI_SECTEUR_FIN   = 90;
+// Cône « droit devant » pour la vitesse et le recul : ±20° (comme le programme du collègue)
+constexpr int    CONE_DEVANT = 20;
+// Obstacle dans le cône plus près que ça (mm, depuis le lidar) : marche arrière.
+// JAMAIS en dessous de 250 : sous LIDAR_DISTANCE_MIN = 200, le lidar ne voit plus rien.
+// Le collègue recule à 350. Recule trop souvent : 250. Tape les murs : 350.
+constexpr double PI_DISTANCE_RECUL   = 250;
+// Fin du recul : quand le cône a au moins ça de libre (après DUREE_RECUL_MIN_MS)
+constexpr double PI_DISTANCE_REPRISE = 500;
+// Place devant à partir de laquelle on roule à la vitesse maximale
+constexpr double PI_DISTANCE_LIBRE   = 1500;
+// Vitesse maximale par défaut (remplaçable en argument). Premier essai : prudent.
+constexpr double PI_VITESSE_MAX      = 0.20;
+// Rampe : la vitesse monte au plus de ça par trame lidar (~10 trames/s, donc +0.2 par seconde)
+constexpr double PI_RAMPE            = 0.02;
+// En virage à fond (direction = ±1), vitesse multipliée par (1 - 0.4) = 0.6
+constexpr double PI_FREIN_VIRAGE     = 0.4;
 
 } // namespace Reglages
 

@@ -64,7 +64,11 @@ SOURCES       = ../../main.cpp \
 		../../eviterobstacles.cpp \
 		../../correcteur.cpp \
 		../../correcteurproportionnel.cpp \
-		../../correcteurpid.cpp moc_tcpserveur.cpp \
+		../../correcteurpid.cpp \
+		../../suivrecouloir.cpp \
+		../../tfmini.cpp \
+		../../batterie.cpp \
+		../../barregraphe.cpp moc_tcpserveur.cpp \
 		moc_materiel.cpp \
 		moc_materielreel.cpp \
 		moc_qi2cdevice.cpp \
@@ -72,7 +76,9 @@ SOURCES       = ../../main.cpp \
 		moc_eviterobstacles.cpp \
 		moc_correcteur.cpp \
 		moc_correcteurproportionnel.cpp \
-		moc_correcteurpid.cpp
+		moc_correcteurpid.cpp \
+		moc_suivrecouloir.cpp \
+		moc_batterie.cpp
 OBJECTS       = main.o \
 		tcpserveur.o \
 		materiel.o \
@@ -86,6 +92,10 @@ OBJECTS       = main.o \
 		correcteur.o \
 		correcteurproportionnel.o \
 		correcteurpid.o \
+		suivrecouloir.o \
+		tfmini.o \
+		batterie.o \
+		barregraphe.o \
 		moc_tcpserveur.o \
 		moc_materiel.o \
 		moc_materielreel.o \
@@ -94,7 +104,9 @@ OBJECTS       = main.o \
 		moc_eviterobstacles.o \
 		moc_correcteur.o \
 		moc_correcteurproportionnel.o \
-		moc_correcteurpid.o
+		moc_correcteurpid.o \
+		moc_suivrecouloir.o \
+		moc_batterie.o
 DIST          = /opt/electronique/pi4TpInfo/qt5/mkspecs/features/spec_pre.prf \
 		/opt/electronique/pi4TpInfo/qt5/mkspecs/common/unix.conf \
 		/opt/electronique/pi4TpInfo/qt5/mkspecs/common/linux.conf \
@@ -220,7 +232,11 @@ DIST          = /opt/electronique/pi4TpInfo/qt5/mkspecs/features/spec_pre.prf \
 		../../eviterobstacles.h \
 		../../correcteur.h \
 		../../correcteurproportionnel.h \
-		../../correcteurpid.h ../../main.cpp \
+		../../correcteurpid.h \
+		../../suivrecouloir.h \
+		../../tfmini.h \
+		../../batterie.h \
+		../../barregraphe.h ../../main.cpp \
 		../../tcpserveur.cpp \
 		../../materiel.cpp \
 		../../materielreel.cpp \
@@ -232,7 +248,11 @@ DIST          = /opt/electronique/pi4TpInfo/qt5/mkspecs/features/spec_pre.prf \
 		../../eviterobstacles.cpp \
 		../../correcteur.cpp \
 		../../correcteurproportionnel.cpp \
-		../../correcteurpid.cpp
+		../../correcteurpid.cpp \
+		../../suivrecouloir.cpp \
+		../../tfmini.cpp \
+		../../batterie.cpp \
+		../../barregraphe.cpp
 QMAKE_TARGET  = voiture_reelle
 DESTDIR       = 
 TARGET        = voiture_reelle
@@ -488,8 +508,8 @@ distdir: FORCE
 	@test -d $(DISTDIR) || mkdir -p $(DISTDIR)
 	$(COPY_FILE) --parents $(DIST) $(DISTDIR)/
 	$(COPY_FILE) --parents /opt/electronique/pi4TpInfo/qt5/mkspecs/features/data/dummy.cpp $(DISTDIR)/
-	$(COPY_FILE) --parents ../../reglages.h ../../tcpserveur.h ../../materiel.h ../../materielreel.h ../../qi2cdevice.h ../../motordrivermd04.h ../../servomoteur.h ../../rplidar.h ../../comportement.h ../../eviterobstacles.h ../../correcteur.h ../../correcteurproportionnel.h ../../correcteurpid.h $(DISTDIR)/
-	$(COPY_FILE) --parents ../../main.cpp ../../tcpserveur.cpp ../../materiel.cpp ../../materielreel.cpp ../../qi2cdevice.cpp ../../motordrivermd04.cpp ../../servomoteur.cpp ../../rplidar.cpp ../../comportement.cpp ../../eviterobstacles.cpp ../../correcteur.cpp ../../correcteurproportionnel.cpp ../../correcteurpid.cpp $(DISTDIR)/
+	$(COPY_FILE) --parents ../../reglages.h ../../tcpserveur.h ../../materiel.h ../../materielreel.h ../../qi2cdevice.h ../../motordrivermd04.h ../../servomoteur.h ../../rplidar.h ../../comportement.h ../../eviterobstacles.h ../../correcteur.h ../../correcteurproportionnel.h ../../correcteurpid.h ../../suivrecouloir.h ../../tfmini.h ../../batterie.h ../../barregraphe.h $(DISTDIR)/
+	$(COPY_FILE) --parents ../../main.cpp ../../tcpserveur.cpp ../../materiel.cpp ../../materielreel.cpp ../../qi2cdevice.cpp ../../motordrivermd04.cpp ../../servomoteur.cpp ../../rplidar.cpp ../../comportement.cpp ../../eviterobstacles.cpp ../../correcteur.cpp ../../correcteurproportionnel.cpp ../../correcteurpid.cpp ../../suivrecouloir.cpp ../../tfmini.cpp ../../batterie.cpp ../../barregraphe.cpp $(DISTDIR)/
 
 
 clean: compiler_clean 
@@ -521,9 +541,9 @@ compiler_moc_predefs_clean:
 moc_predefs.h: /opt/electronique/pi4TpInfo/qt5/mkspecs/features/data/dummy.cpp
 	/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/bin/aarch64-linux-gnu-g++ -pipe -pipe -march=armv8-a --sysroot=/opt/electronique/pi4TpInfo/sysroot -g -std=gnu++1z -Wall -Wextra -dM -E -o moc_predefs.h /opt/electronique/pi4TpInfo/qt5/mkspecs/features/data/dummy.cpp
 
-compiler_moc_header_make_all: moc_tcpserveur.cpp moc_materiel.cpp moc_materielreel.cpp moc_qi2cdevice.cpp moc_comportement.cpp moc_eviterobstacles.cpp moc_correcteur.cpp moc_correcteurproportionnel.cpp moc_correcteurpid.cpp
+compiler_moc_header_make_all: moc_tcpserveur.cpp moc_materiel.cpp moc_materielreel.cpp moc_qi2cdevice.cpp moc_comportement.cpp moc_eviterobstacles.cpp moc_correcteur.cpp moc_correcteurproportionnel.cpp moc_correcteurpid.cpp moc_suivrecouloir.cpp moc_batterie.cpp
 compiler_moc_header_clean:
-	-$(DEL_FILE) moc_tcpserveur.cpp moc_materiel.cpp moc_materielreel.cpp moc_qi2cdevice.cpp moc_comportement.cpp moc_eviterobstacles.cpp moc_correcteur.cpp moc_correcteurproportionnel.cpp moc_correcteurpid.cpp
+	-$(DEL_FILE) moc_tcpserveur.cpp moc_materiel.cpp moc_materielreel.cpp moc_qi2cdevice.cpp moc_comportement.cpp moc_eviterobstacles.cpp moc_correcteur.cpp moc_correcteurproportionnel.cpp moc_correcteurpid.cpp moc_suivrecouloir.cpp moc_batterie.cpp
 moc_tcpserveur.cpp: ../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -768,9 +788,12 @@ moc_materielreel.cpp: ../../materielreel.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_cmd.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_protocol.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_types.h \
+		../../tfmini.h \
+		../../batterie.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QTimer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtimer.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasictimer.h \
+		../../barregraphe.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
 		moc_predefs.h \
@@ -1132,6 +1155,132 @@ moc_correcteurpid.cpp: ../../correcteurpid.h \
 		/opt/electronique/pi4TpInfo/qt5/bin/moc
 	/opt/electronique/pi4TpInfo/qt5/bin/moc $(DEFINES) --include /home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle/build/pi4Tp-Debug/moc_predefs.h -I/opt/electronique/pi4TpInfo/qt5/mkspecs/devices/linux-rasp-pi4-aarch64 -I/home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/src -I/opt/electronique/pi4TpInfo/qt5pi/include -I/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork -I/opt/electronique/pi4TpInfo/qt5pi/include/QtCore -I. -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0 -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/aarch64-linux-gnu -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/backward -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include-fixed -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include -I/opt/electronique/pi4TpInfo/sysroot/usr/include/aarch64-linux-gnu -I/opt/electronique/pi4TpInfo/sysroot/usr/include ../../correcteurpid.h -o moc_correcteurpid.cpp
 
+moc_suivrecouloir.cpp: ../../suivrecouloir.h \
+		../../comportement.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		../../correcteurpid.h \
+		../../correcteur.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
+		moc_predefs.h \
+		/opt/electronique/pi4TpInfo/qt5/bin/moc
+	/opt/electronique/pi4TpInfo/qt5/bin/moc $(DEFINES) --include /home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle/build/pi4Tp-Debug/moc_predefs.h -I/opt/electronique/pi4TpInfo/qt5/mkspecs/devices/linux-rasp-pi4-aarch64 -I/home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/src -I/opt/electronique/pi4TpInfo/qt5pi/include -I/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork -I/opt/electronique/pi4TpInfo/qt5pi/include/QtCore -I. -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0 -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/aarch64-linux-gnu -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/backward -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include-fixed -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include -I/opt/electronique/pi4TpInfo/sysroot/usr/include/aarch64-linux-gnu -I/opt/electronique/pi4TpInfo/sysroot/usr/include ../../suivrecouloir.h -o moc_suivrecouloir.cpp
+
+moc_batterie.cpp: ../../batterie.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QTimer \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasictimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QList \
+		../../qi2cdevice.h \
+		moc_predefs.h \
+		/opt/electronique/pi4TpInfo/qt5/bin/moc
+	/opt/electronique/pi4TpInfo/qt5/bin/moc $(DEFINES) --include /home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle/build/pi4Tp-Debug/moc_predefs.h -I/opt/electronique/pi4TpInfo/qt5/mkspecs/devices/linux-rasp-pi4-aarch64 -I/home/boui0063/Bureau/SAE_Voiture/enzotss/voiture_reelle -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include -I/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/src -I/opt/electronique/pi4TpInfo/qt5pi/include -I/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork -I/opt/electronique/pi4TpInfo/qt5pi/include/QtCore -I. -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0 -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/aarch64-linux-gnu -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include/c++/7.5.0/backward -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/lib/gcc/aarch64-linux-gnu/7.5.0/include-fixed -I/opt/electronique/gcc-linaro-7.5.0-2019.12-x86_64_aarch64-linux-gnu/aarch64-linux-gnu/include -I/opt/electronique/pi4TpInfo/sysroot/usr/include/aarch64-linux-gnu -I/opt/electronique/pi4TpInfo/sysroot/usr/include ../../batterie.h -o moc_batterie.cpp
+
 compiler_moc_objc_header_make_all:
 compiler_moc_objc_header_clean:
 compiler_moc_source_make_all:
@@ -1217,6 +1366,14 @@ main.o: ../../main.cpp /opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QCoreApp
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontiguouscache.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QFile \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfile.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfiledevice.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDir \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdir.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfileinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
 		../../materielreel.h \
 		../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
@@ -1239,12 +1396,15 @@ main.o: ../../main.cpp /opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QCoreApp
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_cmd.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_protocol.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_types.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
+		../../tfmini.h \
+		../../batterie.h \
+		../../barregraphe.h \
 		../../eviterobstacles.h \
 		../../comportement.h \
 		../../correcteurpid.h \
-		../../correcteur.h
+		../../correcteur.h \
+		../../suivrecouloir.h \
+		../../reglages.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o main.o ../../main.cpp
 
 tcpserveur.o: ../../tcpserveur.cpp ../../tcpserveur.h \
@@ -1404,7 +1564,8 @@ materiel.o: ../../materiel.cpp ../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QNetworkInterface \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qnetworkinterface.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
+		../../reglages.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o materiel.o ../../materiel.cpp
 
 materielreel.o: ../../materielreel.cpp ../../materielreel.h \
@@ -1493,9 +1654,12 @@ materielreel.o: ../../materielreel.cpp ../../materielreel.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_cmd.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_protocol.h \
 		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_types.h \
+		../../tfmini.h \
+		../../batterie.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QTimer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtimer.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasictimer.h \
+		../../barregraphe.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
 		../../reglages.h \
@@ -1786,7 +1950,18 @@ rplidar.o: ../../rplidar.cpp ../../rplidar.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer_impl.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtMath \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmath.h
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmath.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDir \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdir.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfileinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfile.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qfiledevice.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QFileInfo \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QThread \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qthread.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdeadlinetimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o rplidar.o ../../rplidar.cpp
 
 comportement.o: ../../comportement.cpp ../../comportement.h \
@@ -2081,6 +2256,256 @@ correcteurpid.o: ../../correcteurpid.cpp ../../correcteurpid.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtGlobal
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o correcteurpid.o ../../correcteurpid.cpp
 
+suivrecouloir.o: ../../suivrecouloir.cpp ../../suivrecouloir.h \
+		../../comportement.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		../../correcteurpid.h \
+		../../correcteur.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QElapsedTimer \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
+		../../reglages.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtGlobal
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o suivrecouloir.o ../../suivrecouloir.cpp
+
+tfmini.o: ../../tfmini.cpp ../../tfmini.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdebug.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhash.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtextstream.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiodevice.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlocale.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvariant.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qshareddata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qset.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontiguouscache.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsharedpointer_impl.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o tfmini.o ../../tfmini.cpp
+
+batterie.o: ../../batterie.cpp ../../batterie.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QTimer \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasictimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QList \
+		../../qi2cdevice.h
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o batterie.o ../../batterie.cpp
+
+barregraphe.o: ../../barregraphe.cpp ../../barregraphe.h \
+		../../qi2cdevice.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtcore-config.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsystemdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qprocessordetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcompilerdetection.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qtypeinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qsysinfo.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlogging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qflags.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbasicatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_bootstrap.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qgenericatomic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_cxx11.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qatomic_msvc.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobalstatic.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobjectdefs_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpoint.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearraylist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregexp.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringmatcher.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcoreevent.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qscopedpointer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmetatype.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtGlobal
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o barregraphe.o ../../barregraphe.cpp
+
 moc_tcpserveur.o: moc_tcpserveur.cpp 
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_tcpserveur.o moc_tcpserveur.cpp
 
@@ -2107,6 +2532,12 @@ moc_correcteurproportionnel.o: moc_correcteurproportionnel.cpp
 
 moc_correcteurpid.o: moc_correcteurpid.cpp 
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_correcteurpid.o moc_correcteurpid.cpp
+
+moc_suivrecouloir.o: moc_suivrecouloir.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_suivrecouloir.o moc_suivrecouloir.cpp
+
+moc_batterie.o: moc_batterie.cpp 
+	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o moc_batterie.o moc_batterie.cpp
 
 ####### Install
 

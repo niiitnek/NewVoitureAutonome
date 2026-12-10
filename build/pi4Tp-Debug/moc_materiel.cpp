@@ -22,8 +22,8 @@ QT_BEGIN_MOC_NAMESPACE
 QT_WARNING_PUSH
 QT_WARNING_DISABLE_DEPRECATED
 struct qt_meta_stringdata_Materiel_t {
-    QByteArrayData data[12];
-    char stringdata0[126];
+    QByteArrayData data[14];
+    char stringdata0[144];
 };
 #define QT_MOC_LITERAL(idx, ofs, len) \
     Q_STATIC_BYTE_ARRAY_DATA_HEADER_INITIALIZER_WITH_OFFSET(len, \
@@ -39,17 +39,19 @@ QT_MOC_LITERAL(3, 23, 8), // "newState"
 QT_MOC_LITERAL(4, 32, 7), // "vitesse"
 QT_MOC_LITERAL(5, 40, 5), // "angle"
 QT_MOC_LITERAL(6, 46, 8), // "deplacer"
-QT_MOC_LITERAL(7, 55, 12), // "envoyerLidar"
-QT_MOC_LITERAL(8, 68, 11), // "envoyerEtat"
-QT_MOC_LITERAL(9, 80, 19), // "recevoirSupervision"
-QT_MOC_LITERAL(10, 100, 7), // "message"
-QT_MOC_LITERAL(11, 108, 17) // "supervisionPerdue"
+QT_MOC_LITERAL(7, 55, 11), // "majBatterie"
+QT_MOC_LITERAL(8, 67, 5), // "volts"
+QT_MOC_LITERAL(9, 73, 12), // "envoyerLidar"
+QT_MOC_LITERAL(10, 86, 11), // "envoyerEtat"
+QT_MOC_LITERAL(11, 98, 19), // "recevoirSupervision"
+QT_MOC_LITERAL(12, 118, 7), // "message"
+QT_MOC_LITERAL(13, 126, 17) // "supervisionPerdue"
 
     },
     "Materiel\0newDistances\0\0newState\0vitesse\0"
-    "angle\0deplacer\0envoyerLidar\0envoyerEtat\0"
-    "recevoirSupervision\0message\0"
-    "supervisionPerdue"
+    "angle\0deplacer\0majBatterie\0volts\0"
+    "envoyerLidar\0envoyerEtat\0recevoirSupervision\0"
+    "message\0supervisionPerdue"
 };
 #undef QT_MOC_LITERAL
 
@@ -59,7 +61,7 @@ static const uint qt_meta_data_Materiel[] = {
        8,       // revision
        0,       // classname
        0,    0, // classinfo
-       7,   14, // methods
+       8,   14, // methods
        0,    0, // properties
        0,    0, // enums/sets
        0,    0, // constructors
@@ -67,15 +69,16 @@ static const uint qt_meta_data_Materiel[] = {
        2,       // signalCount
 
  // signals: name, argc, parameters, tag, flags
-       1,    0,   49,    2, 0x06 /* Public */,
-       3,    2,   50,    2, 0x06 /* Public */,
+       1,    0,   54,    2, 0x06 /* Public */,
+       3,    2,   55,    2, 0x06 /* Public */,
 
  // slots: name, argc, parameters, tag, flags
-       6,    2,   55,    2, 0x0a /* Public */,
-       7,    0,   60,    2, 0x08 /* Private */,
-       8,    2,   61,    2, 0x08 /* Private */,
-       9,    1,   66,    2, 0x08 /* Private */,
-      11,    0,   69,    2, 0x08 /* Private */,
+       6,    2,   60,    2, 0x0a /* Public */,
+       7,    1,   65,    2, 0x0a /* Public */,
+       9,    0,   68,    2, 0x08 /* Private */,
+      10,    2,   69,    2, 0x08 /* Private */,
+      11,    1,   74,    2, 0x08 /* Private */,
+      13,    0,   77,    2, 0x08 /* Private */,
 
  // signals: parameters
     QMetaType::Void,
@@ -83,9 +86,10 @@ static const uint qt_meta_data_Materiel[] = {
 
  // slots: parameters
     QMetaType::Void, QMetaType::Double, QMetaType::Double,    4,    5,
+    QMetaType::Void, QMetaType::Double,    8,
     QMetaType::Void,
     QMetaType::Void, QMetaType::Double, QMetaType::Double,    4,    5,
-    QMetaType::Void, QMetaType::QString,   10,
+    QMetaType::Void, QMetaType::QString,   12,
     QMetaType::Void,
 
        0        // eod
@@ -100,10 +104,11 @@ void Materiel::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, vo
         case 0: _t->newDistances(); break;
         case 1: _t->newState((*reinterpret_cast< double(*)>(_a[1])),(*reinterpret_cast< double(*)>(_a[2]))); break;
         case 2: _t->deplacer((*reinterpret_cast< double(*)>(_a[1])),(*reinterpret_cast< double(*)>(_a[2]))); break;
-        case 3: _t->envoyerLidar(); break;
-        case 4: _t->envoyerEtat((*reinterpret_cast< double(*)>(_a[1])),(*reinterpret_cast< double(*)>(_a[2]))); break;
-        case 5: _t->recevoirSupervision((*reinterpret_cast< QString(*)>(_a[1]))); break;
-        case 6: _t->supervisionPerdue(); break;
+        case 3: _t->majBatterie((*reinterpret_cast< double(*)>(_a[1]))); break;
+        case 4: _t->envoyerLidar(); break;
+        case 5: _t->envoyerEtat((*reinterpret_cast< double(*)>(_a[1])),(*reinterpret_cast< double(*)>(_a[2]))); break;
+        case 6: _t->recevoirSupervision((*reinterpret_cast< QString(*)>(_a[1]))); break;
+        case 7: _t->supervisionPerdue(); break;
         default: ;
         }
     } else if (_c == QMetaObject::IndexOfMethod) {
@@ -154,13 +159,13 @@ int Materiel::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 7)
+        if (_id < 8)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 7;
+        _id -= 8;
     } else if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 7)
+        if (_id < 8)
             *reinterpret_cast<int*>(_a[0]) = -1;
-        _id -= 7;
+        _id -= 8;
     }
     return _id;
 }

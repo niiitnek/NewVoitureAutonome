@@ -5,6 +5,9 @@
 #include "motordrivermd04.h"
 #include "servomoteur.h"
 #include "rplidar.h"
+#include "tfmini.h"
+#include "batterie.h"
+#include "barregraphe.h"
 #include <QTimer>
 #include <QElapsedTimer>
 
@@ -22,6 +25,8 @@ public:
     void autoriser(bool m) { marche = m; }   // pour les modes de test uniquement
     void arretUrgence();
     QString etatServo() const { return servo.etat(); }
+    // TFmini ARRIÈRE (0x10), lu à chaque tour de lidar : mm, -1 = rien en vue
+    int distanceArriere() const { return arriere; }
 
 public slots:
     void deplacer(double vitesse, double direction) override;
@@ -34,6 +39,10 @@ private:
     ServoMoteur servo;
     MotorDriverMD04 moteur;
     RpLidar lidar;
+    TFmini tfminiArriere;
+    Batterie batterie;
+    Barregraphe barre;
+    int arriere = -1;
     QTimer timerLidar, timerSurveillance;
     QElapsedTimer depuisDerniereTrame;
     double vitesseActuelle = 0;
