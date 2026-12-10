@@ -27,6 +27,17 @@ constexpr int  LIDAR_DISTANCE_MAX = 6000;
 // Tout ce qui est au-delà de cet angle (vers l'arrière) est ignoré.
 constexpr int  LIDAR_ANGLE_VISIBLE = 120;
 
+// ---------------- Mini lidars TFmini (I2C, bus 1) ----------------
+// VALIDÉS le 10/12. Distance en cm. La réponse arrive décalée d'un octet :
+// écrire 01 02 07, lire 8 octets, distance = octet[2] | octet[3] << 8.
+// Distance >= 1300 cm : rien en vue.
+constexpr int TFMINI_BUS          = 1;
+constexpr int TFMINI_ARRIERE      = 0x10;   // utile : le RPLidar est aveugle derrière
+constexpr int TFMINI_GAUCHE       = 0x15;
+constexpr int TFMINI_AVANT_GAUCHE = 0x16;
+constexpr int TFMINI_AVANT_DROIT  = 0x17;
+constexpr int TFMINI_DROITE       = 0x18;
+
 // ---------------- Servo de direction ----------------
 // Largeur d'impulsion au neutre et amplitude, en millisecondes.
 // L'an dernier : 1.45 au neutre. Commencer avec une PETITE amplitude :
@@ -59,19 +70,25 @@ constexpr int    CHIEN_DE_GARDE_MS  = 400;
 // À adapter à la vraie voiture : mesurer la distance lidar -> avant.
 constexpr double DEMI_LARGEUR_COULOIR = 130;   // voiture 17,5 cm (mesuré le 04/12) : 87,5 mm + 4 cm de marge
 constexpr double DISTANCE_LIBRE   = 2000;  // au-delà : vitesse maximale
-constexpr double DISTANCE_RECUL   = 350;   // en dessous devant : marche arrière
+// Couloir d'environ 1 m (04/12) : seuils baissés, sinon elle recule tout le temps dans les virages.
+constexpr double DISTANCE_RECUL   = 280;   // plus aucun cap avec autant de place : marche arrière
 // Avant de la voiture à 10 cm du lidar (mesuré le 04/12). Obstacle plus près que ça
 // dans l'axe : trop tard pour l'éviter en tournant -> marche arrière même si un côté est libre.
 constexpr double DISTANCE_COLLE   = 250;   // 15 cm devant le nez
-constexpr double DISTANCE_REPRISE = 700;   // dégagement suffisant : on repart
+constexpr double DISTANCE_REPRISE = 550;   // dégagement suffisant : on repart
 constexpr double DISTANCE_ARRIERE = 300;   // obstacle derrière : on arrête de reculer
+// Un recul dure AU MOINS ce temps (sinon elle repart aussitôt et refait avant-arrière)
+constexpr int    DUREE_RECUL_MIN_MS = 600;
 constexpr int    DUREE_RECUL_MAX_MS = 1200;  // lidar aveugle derrière : reculs courts
+// Après un recul : on repart en braquant À FOND du côté libre pendant ce temps,
+// sans changer d'avis, pour vraiment sortir de la diagonale.
+constexpr int    DUREE_DEGAGEMENT_MS = 700;
 constexpr double VITESSE_MAX      = 0.30;
 constexpr double VITESSE_MIN      = 0.15;  // roues en l'air ça tourne dès 0.08 (04/12) ; marge pour le poids au sol, à vérifier au sol
 constexpr double VITESSE_RECUL    = 0.18;
 constexpr int    ANGLE_BRAQUAGE_MAX = 30;  // cap (degrés) qui donne direction = 1
-constexpr double PENALITE_VIRAGE  = 8;     // mm par degré : préfère aller tout droit
-constexpr double LISSAGE_DIRECTION = 0.5;  // 0 = pas de lissage, 0.9 = très lissé
+constexpr double PENALITE_VIRAGE  = 3;     // mm par degré : préfère tout droit (était 8 : tournait trop tard)
+constexpr double LISSAGE_DIRECTION = 0.3;  // 0 = pas de lissage, 0.9 = très lissé (était 0.5 : braquait trop lentement)
 
 } // namespace Reglages
 

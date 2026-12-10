@@ -38,12 +38,17 @@ double EviterObstacles::placeDerriere() const
     return mini;
 }
 
+QString EviterObstacles::etat() const
+{
+    return etatActuel == Recul ? "RECUL" : etatActuel == Degagement ? "degagement" : "avance";
+}
+
 void EviterObstacles::process()
 {
     // 0. Sécurité : si le lidar ne voit presque rien devant, on ne devine pas, on s'arrête
     int valides = 0;
     for (int a = -90; a <= 90; a++) if (distancesLidar[a + 180] > 0) valides++;
-    if (valides < 30) { enRecul = false; emit deplacer(0, 0); return; }
+    if (valides < 30) { etatActuel = Avance; emit deplacer(0, 0); return; }
 
     // 1. Meilleur cap : beaucoup de place, et pas trop loin de "tout droit"
     int meilleurCap = 0;
@@ -55,37 +60,52 @@ void EviterObstacles::process()
     double devant = placeLibre(0);
     double versCap = placeLibre(meilleurCap);
 
-    // 2. Marche arrière
-    if (enRecul) {
-        // On ne repart que si l'axe n'est plus bouché ET qu'il y a de la place quelque part
+    // 2. Marche arrière en cours : elle dure AU MOINS DUREE_RECUL_MIN_MS
+    if (etatActuel == Recul) {
         bool assezDePlace = devant > DISTANCE_COLLE
                          && (devant > DISTANCE_REPRISE || versCap > DISTANCE_REPRISE);
         bool bloqueDerriere = placeDerriere() < DISTANCE_ARRIERE;
-        bool tropLong = dureeRecul.elapsed() > DUREE_RECUL_MAX_MS;
-        if (assezDePlace || bloqueDerriere || tropLong) {
-            enRecul = false;
-            if (bloqueDerriere && !assezDePlace) { emit deplacer(0, 0); return; }
-        } else {
+        bool fini = (chrono.elapsed() > DUREE_RECUL_MIN_MS && assezDePlace)
+                 || chrono.elapsed() > DUREE_RECUL_MAX_MS;
+        if (bloqueDerriere) { etatActuel = Avance; emit deplacer(0, 0); return; }
+        if (!fini) { emit deplacer(-VITESSE_RECUL, coteRecul); return; }
+        // Fin du recul : on repart en braquant à fond de l'autre côté
+        etatActuel = Degagement;
+        chrono.start();
+        directionLissee = -coteRecul;
+    }
+
+    // 3. Dégagement : avance lente, braquage à fond côté libre, on ne change pas d'avis
+    if (etatActuel == Degagement) {
+        if (devant < DISTANCE_COLLE) {               // toujours collée : on recule encore
+            etatActuel = Recul;
+            chrono.start();
             emit deplacer(-VITESSE_RECUL, coteRecul);
             return;
         }
+        if (chrono.elapsed() < DUREE_DEGAGEMENT_MS) {
+            emit deplacer(VITESSE_MIN, -coteRecul);
+            return;
+        }
+        etatActuel = Avance;
     }
-    // Recul : plus de place vers le meilleur cap, ou obstacle collé dans l'axe
+
+    // 4. Faut-il reculer ? Plus de place vers aucun cap, ou obstacle collé dans l'axe
     if (versCap < DISTANCE_RECUL || devant < DISTANCE_COLLE) {
         if (placeDerriere() < DISTANCE_ARRIERE) { emit deplacer(0, 0); return; }  // coincée
-        enRecul = true;
+        etatActuel = Recul;
         // En reculant, on braque à l'opposé du côté où l'on veut repartir
         coteRecul = (placeLibre(45) > placeLibre(-45)) ? -1 : 1;
-        dureeRecul.start();
+        chrono.start();
         emit deplacer(-VITESSE_RECUL, coteRecul);
         return;
     }
 
-    // 3. Direction vers le meilleur cap, lissée pour éviter que le servo tremble
+    // 5. Direction vers le meilleur cap, lissée pour éviter que le servo tremble
     double direction = qBound(-1.0, double(meilleurCap) / ANGLE_BRAQUAGE_MAX, 1.0);
     directionLissee = LISSAGE_DIRECTION * directionLissee + (1 - LISSAGE_DIRECTION) * direction;
 
-    // 4. Vitesse selon la place devant
+    // 6. Vitesse selon la place devant
     double k = qBound(0.0, (qMin(devant, versCap) - DISTANCE_RECUL) / (DISTANCE_LIBRE - DISTANCE_RECUL), 1.0);
     emit deplacer(VITESSE_MIN + (VITESSE_MAX - VITESSE_MIN) * k, directionLissee);
 }

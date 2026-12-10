@@ -19,15 +19,17 @@ public:
 
     double placeLibre(int cap) const;    // mm libres droit devant selon ce cap
     double placeDerriere() const;
+    QString etat() const;                // "avance", "RECUL" ou "degagement" (pour test-decision)
 
 public slots:
     void process() override;
 
 private:
-    bool enRecul = false;
-    int coteRecul = 1;                   // braquage pendant le recul
+    enum Etat { Avance, Recul, Degagement };
+    Etat etatActuel = Avance;
+    int coteRecul = 1;                   // braquage pendant le recul (le dégagement braque à l'opposé)
     double directionLissee = 0;
-    QElapsedTimer dureeRecul;
+    QElapsedTimer chrono;                // durée du recul ou du dégagement en cours
 };
 
 #endif // EVITEROBSTACLES_H

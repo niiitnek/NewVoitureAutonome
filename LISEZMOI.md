@@ -62,7 +62,7 @@ Le programme parle le protocole de **ton interface UiVoitureReelV2**, sans rien 
 - Si le Pi affiche `ÉCHEC : impossible d'ouvrir le port`, un autre programme de la voiture tourne encore (par exemple le test de l'élément 4) : arrête-le et relance.
 
 ## Comment ça conduit (`EviterObstacles`)
-Pour chaque cap entre -60° et +60°, le programme calcule la place libre dans un couloir de la largeur de la voiture. Il part vers le cap le plus dégagé, en préférant aller tout droit, et ralentit quand ça se rapproche. Sous 35 cm, il recule en braquant à l'opposé, jusqu'à avoir 70 cm de libre, ou un obstacle derrière, ou 2,5 s de recul. Les distances sont comptées **depuis le lidar** : mesure la distance entre le lidar et l'avant de ta voiture, et ajuste `DISTANCE_RECUL` et `DEMI_LARGEUR_COULOIR`.
+Pour chaque cap entre -60° et +60°, le programme calcule la place libre dans un couloir de la largeur de la voiture. Il part vers le cap le plus dégagé, en préférant aller tout droit, et ralentit quand ça se rapproche. Quand plus aucun cap n'a 28 cm de libre, ou qu'un obstacle est à 15 cm du nez, il recule en braquant à l'opposé pendant au moins 0,6 s (au plus 1,2 s), puis repart 0,7 s en braquant à fond du côté libre avant de reprendre la conduite normale. Ça évite les avant-arrière rapides dans les virages. Les distances sont comptées **depuis le lidar** : mesure la distance entre le lidar et l'avant de ta voiture, et ajuste `DISTANCE_RECUL` et `DEMI_LARGEUR_COULOIR`.
 
 ## Ce qui n'est pas fait
 - La batterie (MCP3021) n'est pas lue (le port 1235 est ouvert, mais rien n'est envoyé).

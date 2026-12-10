@@ -94,10 +94,11 @@ int main(int argc, char *argv[])
         QObject::connect(&comportement, &Comportement::deplacer, &materiel, &Materiel::deplacer);
         QObject::connect(&comportement, &Comportement::deplacer, [&](double v, double dir) {
             if (++compteur % 5) return;
-            qInfo().noquote() << QString("voudrait : vitesse %1  direction %2 (%3)   devant %4 mm")
+            qInfo().noquote() << QString("voudrait : vitesse %1  direction %2 (%3)   devant %4 mm   [%5]")
                                  .arg(v, 5, 'f', 2).arg(dir, 5, 'f', 2)
                                  .arg(v < 0 ? "RECUL" : dir > 0.2 ? "gauche" : dir < -0.2 ? "droite" : "tout droit")
-                                 .arg(comportement.placeLibre(0), 0, 'f', 0);
+                                 .arg(comportement.placeLibre(0), 0, 'f', 0)
+                                 .arg(comportement.etat());
         });
         qInfo() << "Test de décision : la voiture NE ROULE PAS. Déplace-la à la main"
                 << "ou mets des obstacles, et regarde ce qu'elle voudrait faire.";
