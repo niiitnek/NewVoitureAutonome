@@ -14,7 +14,7 @@ namespace Reglages {
 //   case 180 = devant, 270 = gauche, 90 = droite, 0 = derrière.
 // Le RPLidar compte ses angles dans le sens des aiguilles d'une montre :
 // il faut donc les inverser.
-constexpr bool LIDAR_INVERSER = true;   // VÉRIFIÉ le 04/12 : droite = 90°, gauche ~270° (capteur)
+constexpr bool LIDAR_INVERSER = false;   // VÉRIFIÉ le 04/12 : droite = 90°, gauche ~270° (capteur)
 // Degrés à ajouter si le 0° du lidar ne pointe pas vers l'avant de la voiture.
 // test-lidar : main devant la voiture -> "obstacle le plus proche" doit être vers 0°.
 constexpr int  LIDAR_DECALAGE = 0;
@@ -42,13 +42,16 @@ constexpr int TFMINI_DROITE       = 0x18;
 // Largeur d'impulsion au neutre et amplitude, en millisecondes.
 // L'an dernier : 1.45 au neutre. Commencer avec une PETITE amplitude :
 // si le servo force en butée (il grogne), la réduire.
-constexpr double SERVO_NEUTRE_MS    = 1.50;
-constexpr double SERVO_AMPLITUDE_MS = 0.30;
+constexpr double SERVO_NEUTRE_MS    = 1.50;   // VALIDÉ 10/12 : roues droites
+constexpr double SERVO_AMPLITUDE_MS = 0.30;   // VALIDÉ 10/12 : ne grogne pas en butée
 // direction > 0 doit faire tourner À GAUCHE. Sinon : mettre true.
-constexpr bool   SERVO_INVERSER     = false;
+constexpr bool   SERVO_INVERSER     = true;   // VALIDÉ 10/12 (test-servo) : +0.5 allait à droite
 // Numéro du pwmchip (-1 = recherche automatique) et canal (GPIO18 = canal 2).
 constexpr int    SERVO_PWMCHIP      = -1;
 constexpr int    SERVO_CANAL        = 2;
+// Anti à-coups : écart minimal (en ns) avant de réécrire la position du servo.
+// 5000 = 5 µs. Les roues tremblent encore : 10000. Direction pas assez fine : 2000.
+constexpr long long SERVO_ZONE_MORTE_NS = 5000;
 
 // ---------------- Moteur (MD04 en I2C) ----------------
 constexpr int    MOTEUR_BUS_I2C     = 1;      // /dev/i2c-1
@@ -71,10 +74,10 @@ constexpr int    CHIEN_DE_GARDE_MS  = 400;
 constexpr double DEMI_LARGEUR_COULOIR = 130;   // voiture 17,5 cm (mesuré le 04/12) : 87,5 mm + 4 cm de marge
 constexpr double DISTANCE_LIBRE   = 2000;  // au-delà : vitesse maximale
 // Couloir d'environ 1 m (04/12) : seuils baissés, sinon elle recule tout le temps dans les virages.
-constexpr double DISTANCE_RECUL   = 280;   // plus aucun cap avec autant de place : marche arrière
+constexpr double DISTANCE_RECUL   = 220;   // plus aucun cap avec autant de place : marche arrière (280 avant le 10/12, demandé plus court)
 // Avant de la voiture à 10 cm du lidar (mesuré le 04/12). Obstacle plus près que ça
 // dans l'axe : trop tard pour l'éviter en tournant -> marche arrière même si un côté est libre.
-constexpr double DISTANCE_COLLE   = 250;   // 15 cm devant le nez
+constexpr double DISTANCE_COLLE   = 200;   // 10 cm devant le nez (250 avant le 10/12). Pas en dessous : le lidar ignore tout sous LIDAR_DISTANCE_MIN = 200
 constexpr double DISTANCE_REPRISE = 550;   // dégagement suffisant : on repart
 constexpr double DISTANCE_ARRIERE = 300;   // obstacle derrière : on arrête de reculer
 // Un recul dure AU MOINS ce temps (sinon elle repart aussitôt et refait avant-arrière)

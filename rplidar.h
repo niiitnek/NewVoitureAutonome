@@ -4,7 +4,7 @@
 #include <array>
 #include "sl_lidar_driver.h"
 
-// RPLidar sur /dev/ttyUSB0. lire() remplit le tableau avec la convention
+// RPLidar cherché automatiquement (ttyUSB*/ttyACM*, 115200 à 1000000 bauds). lire() remplit le tableau avec la convention
 // du programme : case 180 = devant, 270 = gauche, 90 = droite, 0 = derrière.
 // 0 = pas de mesure.
 class RpLidar

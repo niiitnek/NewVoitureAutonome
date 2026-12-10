@@ -68,3 +68,12 @@ Pour chaque cap entre -60° et +60°, le programme calcule la place libre dans u
 - La batterie (MCP3021) n'est pas lue (le port 1235 est ouvert, mais rien n'est envoyé).
 - Le programme n'a pas pu être essayé sur la voiture. Il compile sans erreur avec Qt 6, et le comportement a été testé sur des situations simples (couloir, mur, mur proche, lidar muet).
 - Si tu tues le programme brutalement (kill -9 ou débranchement), le MD04 garde la dernière vitesse. Utilise STOP ou Ctrl+C.
+
+### Bonus : `test-pid` (la voiture ne roule pas, seules les roues avant tournent)
+Un correcteur PID (`correcteurpid.h/.cpp`) braque pour garder la voiture **au milieu du couloir**. Il compare la distance moyenne à gauche (30° à 90°) et à droite (−30° à −90°) :
+- mesure = (droite − gauche) ÷ (droite + gauche), consigne = 0 (centrée) ;
+- direction = Kp·erreur + Ki·intégrale + Kd·dérivée, bornée entre −1 et +1.
+
+Arguments : `test-pid` seul (Kp = 1.5, Ki = 0, Kd = 0.1), ou `test-pid 2 0.1 0.2` pour choisir Kp, Ki et Kd.
+- Carton à **droite** : les roues doivent tourner à **gauche**, et inversement.
+- Roues qui tremblent : baisser Kp ou Kd. Roues qui réagissent trop peu : monter Kp.

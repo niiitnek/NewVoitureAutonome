@@ -3,26 +3,97 @@
 #include <QDebug>
 #include <QtMath>
 #include <vector>
+#include <QDir>
+#include <QFileInfo>
+#include <QThread>
+#include <QStringList>
 
 using namespace sl;
 
+// ---------------------------------------------------------------------
+// Recherche automatique du lidar : tous les ports série USB présents,
+// à toutes les vitesses des RPLidar. Le premier qui répond est gardé.
+//   115200  : A1, A2 (ancien)      256000  : A2M12, A3, S1
+//   460800  : C1                   1000000 : S2, S3
+// Un lidar qui tourne prouve seulement qu'il est alimenté, pas qu'il parle.
+// ---------------------------------------------------------------------
+static QStringList portsSerie()
+{
+    QStringList ports;
+    QDir dev("/dev");
+    for (const QString &n : dev.entryList({"ttyUSB*", "ttyACM*"}, QDir::System | QDir::Files | QDir::NoDotAndDotDot, QDir::Name)) {
+        QFileInfo f("/dev/" + n);
+        if (f.isReadable() && f.isWritable()) ports << f.filePath();
+        else qWarning().noquote() << "Lidar :" << f.filePath() << "existe mais PAS LE DROIT de l'ouvrir (lancer en root)";
+    }
+    // Noms "parlants" des adaptateurs USB (Silicon Labs CP210x = RPLidar A1/A2/A3/S1, QinHeng CH340 = C1...)
+    QDir parId("/dev/serial/by-id");
+    for (const QFileInfo &f : parId.entryInfoList(QDir::System | QDir::Files | QDir::NoDotAndDotDot))
+        qInfo().noquote() << "Lidar : adaptateur USB" << f.fileName() << "->" << f.symLinkTarget();
+    return ports;
+}
+
+static ILidarDriver *chercherLidar(IChannel *&canalTrouve)
+{
+    const QStringList ports = portsSerie();
+    if (ports.isEmpty()) {
+        qWarning() << "Lidar : AUCUN port /dev/ttyUSB* ni /dev/ttyACM*."
+                   << "Le câble USB de DONNÉES n'est pas branché au Pi (ou le câble ne fait que l'alimentation).";
+        return nullptr;
+    }
+    qInfo().noquote() << "Lidar : ports trouvés :" << ports.join(", ");
+
+    const int vitesses[] = {115200, 256000, 460800, 1000000};
+    for (const QString &port : ports) {
+        for (int bauds : vitesses) {
+            Result<ILidarDriver *> d = createLidarDriver();
+            Result<IChannel *> c = createSerialPortChannel(port.toStdString(), bauds);
+            if (!d || !c) continue;
+            ILidarDriver *drv = *d;
+            if (SL_IS_FAIL(drv->connect(*c))) {
+                qInfo().noquote() << "Lidar :" << port << "impossible à ouvrir (déjà pris par un autre programme ?)";
+                delete drv;
+                break;                                  // inutile d'essayer les autres vitesses
+            }
+            sl_lidar_response_device_info_t info;
+            bool ok = SL_IS_OK(drv->getDeviceInfo(info, 600));
+            if (!ok) {
+                // Un lidar resté en train de mesurer (programme précédent mal arrêté) ne répond pas : on l'arrête
+                drv->stop();
+                QThread::msleep(100);
+                ok = SL_IS_OK(drv->getDeviceInfo(info, 600));
+            }
+            if (!ok) {
+                qInfo().noquote() << "Lidar :" << port << "à" << bauds << "bauds : pas de réponse";
+                drv->disconnect();
+                delete drv;
+                continue;
+            }
+            QString serie;
+            for (int i = 0; i < 16; i++) serie += QString("%1").arg(info.serialnum[i], 2, 16, QChar('0')).toUpper();
+            qInfo().noquote() << QString("Lidar TROUVÉ : %1 à %2 bauds, modèle %3 (0x%4), firmware %5.%6, matériel %7, n° %8")
+                                 .arg(port).arg(bauds).arg(info.model).arg(info.model, 2, 16, QChar('0'))
+                                 .arg(info.firmware_version >> 8).arg(info.firmware_version & 0xFF, 2, 10, QChar('0'))
+                                 .arg(info.hardware_version).arg(serie);
+            sl_lidar_response_device_health_t sante;
+            if (SL_IS_OK(drv->getHealth(sante, 600)))
+                qInfo().noquote() << "Lidar : santé"
+                                  << (sante.status == SL_LIDAR_STATUS_OK ? "OK" :
+                                      sante.status == SL_LIDAR_STATUS_WARNING ? "AVERTISSEMENT" : "ERREUR")
+                                  << "code" << sante.error_code;
+            canalTrouve = *c;
+            return drv;
+        }
+    }
+    qWarning() << "Lidar : AUCUNE réponse, sur aucun port et à aucune vitesse."
+               << "Vérifie le câble entre le lidar et sa petite carte USB (nappe), et le câble USB jusqu'au Pi.";
+    return nullptr;
+}
+
 RpLidar::RpLidar()
 {
-    Result<ILidarDriver *> d = createLidarDriver();
-    Result<IChannel *> c = createSerialPortChannel("/dev/ttyUSB0", 115200);
-    if (!d || !c) { qWarning() << "Lidar : création du driver impossible"; return; }
-    drv = *d;
-    canal = *c;
-
-    sl_lidar_response_device_info_t info;
-    if (SL_IS_FAIL(drv->connect(canal)) || SL_IS_FAIL(drv->getDeviceInfo(info))) {
-        qWarning() << "Lidar : pas de réponse sur /dev/ttyUSB0 (branché ? droits ?)";
-        delete drv;
-        drv = nullptr;
-        return;
-    }
-    qInfo() << "Lidar connecté, firmware" << (info.firmware_version >> 8)
-            << "." << (info.firmware_version & 0xFF);
+    drv = chercherLidar(canal);
+    if (!drv) return;
     drv->setMotorSpeed();
     drv->startScan(false, true);
 }

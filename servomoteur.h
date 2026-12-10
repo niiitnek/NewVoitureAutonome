@@ -18,6 +18,7 @@ public:
     bool estOk() const { return ok; }
     QString chemin() const { return dossier; }
     void setPosition(double position);    // -1 ... +1
+    QString etat() const;                 // relit period, duty_cycle, enable dans sysfs
 
 private:
     bool ecrire(const QString &fichier, qint64 valeur);
@@ -26,6 +27,7 @@ private:
     double offset, amp;
     QString dossier;                      // ex. /sys/class/pwm/pwmchip0/pwm2
     bool ok = false;
+    qint64 derniereDuty = -1;             // dernière valeur écrite (évite les réécritures)
 };
 
 #endif // SERVOMOTEUR_H

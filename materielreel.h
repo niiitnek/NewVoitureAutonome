@@ -21,6 +21,7 @@ public:
     bool estOk() const;
     void autoriser(bool m) { marche = m; }   // pour les modes de test uniquement
     void arretUrgence();
+    QString etatServo() const { return servo.etat(); }
 
 public slots:
     void deplacer(double vitesse, double direction) override;

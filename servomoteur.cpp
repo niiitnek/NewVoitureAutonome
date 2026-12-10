@@ -63,7 +63,12 @@ void ServoMoteur::setPosition(double position)
     position = qBound(-1.0, position, 1.0);
     // ENTIER en nanosecondes : sysfs refuse "1.5e+06"
     qint64 duty = qRound64((offset + position * amp) * 1000000.0);
-    ecrire("duty_cycle", duty);
+    // Anti à-coups : on ne réécrit duty_cycle que si la valeur change d'au moins
+    // SERVO_ZONE_MORTE_NS (5 µs = environ 1/60 de l'amplitude). Réécrire 10 fois par
+    // seconde la même valeur, ou des valeurs qui tremblent avec le bruit du lidar,
+    // peut faire sursauter le servo.
+    if (derniereDuty >= 0 && qAbs(duty - derniereDuty) < Reglages::SERVO_ZONE_MORTE_NS) return;
+    if (ecrire("duty_cycle", duty)) derniereDuty = duty;
 }
 
 bool ServoMoteur::ecrire(const QString &fichier, qint64 valeur)
@@ -76,4 +81,16 @@ bool ServoMoteur::ecrire(const QString &fichier, qint64 valeur)
     bool reussi = f.write(QByteArray::number(valeur)) > 0;
     f.close();               // c'est à la fermeture que le noyau valide la valeur
     return reussi && f.error() == QFile::NoError;
+}
+
+// Relit ce que le noyau a vraiment pris : prouve que le signal sort du Pi.
+QString ServoMoteur::etat() const
+{
+    auto lire = [this](const char *f) {
+        QFile fi(dossier + "/" + f);
+        if (!fi.open(QIODevice::ReadOnly)) return QString("?");
+        return QString::fromLatin1(fi.readAll().trimmed());
+    };
+    return QString("[sysfs : period=%1 duty_cycle=%2 enable=%3]")
+            .arg(lire("period"), lire("duty_cycle"), lire("enable"));
 }

@@ -1,10 +1,13 @@
 #include <QCoreApplication>
 #include <QTimer>
 #include <QDebug>
+#include <QFile>
+#include <QDir>
 #include <csignal>
 #include <atomic>
 #include "materielreel.h"
 #include "eviterobstacles.h"
+#include "correcteurpid.h"
 
 // =====================================================================
 //  Un seul programme, plusieurs modes (argument de la ligne de commande) :
@@ -12,6 +15,7 @@
 //    ./voiture_reelle test-servo     braque gauche / droite        (moteur coupé)
 //    ./voiture_reelle test-moteur    avance / recule doucement     (ROUES EN L'AIR)
 //    ./voiture_reelle test-decision  calcule la conduite, braque, mais NE ROULE PAS
+//    ./voiture_reelle test-pid [Kp Ki Kd]  braque avec un PID selon gauche/droite du lidar, NE ROULE PAS
 //    ./voiture_reelle                conduite normale, attend ON (START) de ton interface
 //  Dans Qt Creator : Projets > Exécuter > Arguments de la ligne de commande.
 //  Ctrl+C (ou le bouton stop) arrête le moteur proprement.
@@ -29,6 +33,24 @@ int main(int argc, char *argv[])
 
     std::signal(SIGINT, surSignal);
     std::signal(SIGTERM, surSignal);
+
+    // Un AUTRE programme qui pilote aussi le servo (ancien lancement resté actif,
+    // test_servo, test_comportement...) le ferait sauter d'une butée à l'autre.
+    {
+        const QString moi = QString::number(QCoreApplication::applicationPid());
+        int autres = 0;
+        for (const QString &pid : QDir("/proc").entryList(QDir::Dirs)) {
+            if (pid.toInt() <= 0 || pid == moi) continue;
+            QFile f("/proc/" + pid + "/cmdline");
+            if (!f.open(QIODevice::ReadOnly)) continue;
+            const QString cmd = QString::fromLocal8Bit(f.readAll()).replace(QChar(0), ' ').trimmed();
+            if (cmd.contains("voiture") || cmd.contains("test_") || cmd.contains("/opt/")) {
+                qWarning().noquote() << "ATTENTION autre programme en cours (pid" << pid << ") :" << cmd;
+                autres++;
+            }
+        }
+        if (!autres) qInfo() << "Aucun autre programme de la voiture en cours : OK";
+    }
 
     MaterielReel materiel;
     array<int, 360> &d = materiel.getDistancesLidar();
@@ -66,15 +88,32 @@ int main(int argc, char *argv[])
     }
     else if (mode == "test-servo") {
         materiel.autoriser(true);
-        qInfo() << "Test servo, le moteur reste coupé.";
-        etape(500,   "neutre : roues DROITES ?", 0, 0);
-        etape(2500,  "direction +0.5 : roues vers la GAUCHE ?", 0, 0.5);
-        etape(4500,  "direction +1 : à fond à GAUCHE (le servo ne doit pas grogner)", 0, 1);
-        etape(6500,  "neutre", 0, 0);
-        etape(8500,  "direction -0.5 : roues vers la DROITE ?", 0, -0.5);
-        etape(10500, "direction -1 : à fond à DROITE", 0, -1);
-        etape(12500, "neutre, fin", 0, 0);
-        QTimer::singleShot(13500, &a, &QCoreApplication::quit);
+        qInfo() << "Test servo, le moteur reste coupé. Une étape toutes les 3 s.";
+        // Diagnostic sans terminal : la PWM est-elle activée sur le Pi ?
+        QFile config("/boot/firmware/config.txt");
+        bool overlay = false;
+        if (config.open(QIODevice::ReadOnly))
+            for (const QByteArray &l : config.readAll().split('\n'))
+                if (l.contains("pwm")) { qInfo() << "config.txt :" << l.trimmed(); overlay = true; }
+        if (!overlay) qInfo() << "config.txt : AUCUNE ligne pwm (il faut une ligne dtoverlay=pwm... pour GPIO18)";
+        qInfo().noquote() << "Au repos :" << materiel.etatServo();
+        struct Etape { double dir; const char *msg; };
+        static const Etape etapes[] = {
+            { 0.0, "0    : roues DROITES ?" },
+            { 0.5, "+0.5 : roues vers la GAUCHE ?" },
+            { 1.0, "+1   : à fond à GAUCHE (le servo grogne-t-il ?)" },
+            { 0.0, "0    : droites" },
+            {-0.5, "-0.5 : roues vers la DROITE ?" },
+            {-1.0, "-1   : à fond à DROITE (le servo grogne-t-il ?)" },
+            { 0.0, "0    : droites, fin" },
+        };
+        const int nb = sizeof(etapes) / sizeof(etapes[0]);
+        for (int i = 0; i < nb; i++)
+            QTimer::singleShot(500 + i * 3000, &materiel, [&materiel, i] {
+                materiel.deplacer(0, etapes[i].dir);
+                qInfo().noquote() << etapes[i].msg << materiel.etatServo();
+            });
+        QTimer::singleShot(500 + nb * 3000, &a, &QCoreApplication::quit);
     }
     else if (mode == "test-moteur") {
         materiel.autoriser(true);
@@ -102,6 +141,49 @@ int main(int argc, char *argv[])
         });
         qInfo() << "Test de décision : la voiture NE ROULE PAS. Déplace-la à la main"
                 << "ou mets des obstacles, et regarde ce qu'elle voudrait faire.";
+    }
+    else if (mode == "test-pid") {
+        // marche reste à false : la vitesse est forcée à 0, seules les roues avant tournent.
+        // But : rester au MILIEU du couloir. Mesure = (droite - gauche) / (droite + gauche)
+        //   0 = centrée ; négative = plus de place à GAUCHE ; positive = plus de place à DROITE.
+        // Consigne 0 -> erreur = -mesure : plus de place à gauche => erreur > 0 => braque à gauche.
+        const double kp = argc > 2 ? QString(argv[2]).toDouble() : 1.5;
+        const double ki = argc > 3 ? QString(argv[3]).toDouble() : 0.0;
+        const double kd = argc > 4 ? QString(argv[4]).toDouble() : 0.1;
+        auto pid = new CorrecteurPID(0.0, kp, ki, kd, &materiel);
+        int compteur = 0;
+
+        // Moyenne des distances valides entre deux angles voiture (positif = gauche)
+        auto moyenne = [&](int de, int a) {
+            double somme = 0; int n = 0;
+            for (int ang = de; ang <= a; ang++) {
+                int v = d[ang + 180];
+                if (v > 0) { somme += qMin(v, 3000); n++; }   // > 3 m : compté comme 3 m
+            }
+            return n > 0 ? somme / n : 0.0;
+        };
+
+        QObject::connect(&materiel, &Materiel::newDistances, [&, pid] {
+            double gauche = moyenne(30, 90);     // secteur avant-gauche
+            double droite = moyenne(-90, -30);   // secteur avant-droit
+            if (gauche <= 0 || droite <= 0) {    // un côté ne voit rien : on ne devine pas
+                pid->reset();
+                materiel.deplacer(0, 0);
+                if (++compteur % 5 == 0) qInfo() << "un côté ne renvoie aucune mesure : roues droites";
+                return;
+            }
+            double mesure = (droite - gauche) / (droite + gauche);
+            double direction = pid->process(mesure);
+            materiel.deplacer(0, direction);
+            if (++compteur % 5) return;          // 2 affichages par seconde
+            qInfo().noquote() << QString("gauche %1 mm | droite %2 mm | erreur %3 | P %4  I %5  D %6 | direction %7 (%8)")
+                                 .arg(gauche, 5, 'f', 0).arg(droite, 5, 'f', 0).arg(-mesure, 5, 'f', 2)
+                                 .arg(pid->termeP, 5, 'f', 2).arg(pid->termeI, 5, 'f', 2).arg(pid->termeD, 5, 'f', 2)
+                                 .arg(direction, 5, 'f', 2)
+                                 .arg(direction > 0.1 ? "gauche" : direction < -0.1 ? "droite" : "tout droit");
+        });
+        qInfo().noquote() << QString("Test PID (Kp=%1 Ki=%2 Kd=%3) : la voiture NE ROULE PAS.").arg(kp).arg(ki).arg(kd);
+        qInfo() << "Approche un carton à DROITE : les roues doivent tourner à GAUCHE (et inversement).";
     }
     else {
         materiel.setComportement("EviterObstacles");
