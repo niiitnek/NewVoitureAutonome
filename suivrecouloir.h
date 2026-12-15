@@ -38,6 +38,7 @@ private:
     double vitesseMax;
     bool enRecul = false;
     double coteRecul = 1;
+    double directionLissee = 0;         // anti-zigzag (PI_LISSAGE)
     QElapsedTimer chrono;
 };
 

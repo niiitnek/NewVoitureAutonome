@@ -16,6 +16,7 @@ void SuivreCouloir::reinitialiser()
     pid.reset();
     enRecul = false;
     vitesse = 0;
+    directionLissee = 0;
 }
 
 // Moyenne des distances valides entre deux angles voiture (positif = gauche).
@@ -62,6 +63,7 @@ void SuivreCouloir::process()
         if (!fini) { vitesse = -VITESSE_RECUL; direction = coteRecul; emit deplacer(vitesse, direction); return; }
         enRecul = false;
         pid.reset();                    // on oublie l'intégrale d'avant le recul
+        directionLissee = 0;
         vitesse = 0;                    // la rampe repart de VITESSE_MIN
     }
 
@@ -83,7 +85,19 @@ void SuivreCouloir::process()
     }
 
     // 4. Direction : le PI (consigne 0 = milieu du couloir)
-    direction = pid.process((droite - gauche) / (droite + gauche));
+    double ecart = (droite - gauche) / (droite + gauche);
+    if (qAbs(ecart) < PI_ZONE_MORTE) ecart = 0;               // presque au milieu : on ne corrige pas
+    double brute = pid.process(ecart);
+    // Lissage : la nouvelle direction ne remplace l'ancienne qu'en partie (évite le zigzag)
+    directionLissee = PI_LISSAGE * directionLissee + (1 - PI_LISSAGE) * brute;
+    direction = directionLissee;
+
+    // 4b. Anticipation du virage : mur devant qui approche -> on braque vers le côté ouvert
+    if (devant < PI_VIRAGE_DISTANCE) {
+        double proche = qBound(0.0, (PI_VIRAGE_DISTANCE - devant) / (PI_VIRAGE_DISTANCE - PI_DISTANCE_RECUL), 1.0);
+        double cote = (moyenne(20, 60) > moyenne(-60, -20)) ? 1.0 : -1.0;   // +1 = gauche plus ouverte
+        direction = qBound(-1.0, direction + cote * PI_VIRAGE_GAIN * proche, 1.0);
+    }
 
     // 5. Vitesse : selon la place devant, freinée en virage, avec rampe à la montée
     double k = qBound(0.0, (devant - PI_DISTANCE_RECUL) / (PI_DISTANCE_LIBRE - PI_DISTANCE_RECUL), 1.0);
