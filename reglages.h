@@ -65,7 +65,7 @@ constexpr bool   MOTEUR_INVERSER    = true;
 // pleine vitesse. L'an dernier : 100 (environ 3 s), beaucoup trop mou.
 constexpr int    MOTEUR_ACCELERATION = 20;
 // Plafond absolu, quoi que demande le comportement (1 = pleine puissance).
-constexpr double VITESSE_PLAFOND    = 0.35;
+constexpr double VITESSE_PLAFOND    = 0.5;
 
 // ---------------- Sécurité ----------------
 // Sans nouvelle trame lidar pendant ce temps (ms), la voiture s'arrête.
@@ -105,7 +105,7 @@ constexpr int    DUREE_RECUL_MAX_MS = 1200;  // lidar aveugle derrière : reculs
 // Après un recul : on repart en braquant À FOND du côté libre pendant ce temps,
 // sans changer d'avis, pour vraiment sortir de la diagonale.
 constexpr int    DUREE_DEGAGEMENT_MS = 700;
-constexpr double VITESSE_MAX      = 0.30;
+constexpr double VITESSE_MAX      = 0.50;
 constexpr double VITESSE_MIN      = 0.15;  // roues en l'air ça tourne dès 0.08 (04/12) ; marge pour le poids au sol, à vérifier au sol
 constexpr double VITESSE_RECUL    = 0.18;
 constexpr int    ANGLE_BRAQUAGE_MAX = 30;  // cap (degrés) qui donne direction = 1
@@ -114,9 +114,9 @@ constexpr double LISSAGE_DIRECTION = 0.3;  // 0 = pas de lissage, 0.9 = très li
 
 // ---------------- Conduite PI (SuivreCouloir, mode « rouler ») ----------------
 // Direction : PI validé en test-pid le 10/12 (D plus tard). Remplaçables en argument.
-constexpr double PI_KP = 1.5;
-constexpr double PI_KI = 0.3;
-constexpr double PI_KD = 0.0;
+constexpr double PI_KP = 1.7;
+constexpr double PI_KI = 0.4;
+constexpr double PI_KD = 0.1;
 // Secteurs comparés par le PI : de 30° à 90° de chaque côté (comme test-pid)
 constexpr int    PI_SECTEUR_DEBUT = 30;
 constexpr int    PI_SECTEUR_FIN   = 90;
