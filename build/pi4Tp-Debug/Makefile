@@ -676,6 +676,7 @@ moc_materiel.cpp: ../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -757,6 +758,7 @@ moc_materielreel.cpp: ../../materielreel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -1377,6 +1379,7 @@ main.o: ../../main.cpp /opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QCoreApp
 		../../materielreel.h \
 		../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QObject \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -1539,6 +1542,7 @@ materiel.o: ../../materiel.cpp ../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -1561,7 +1565,6 @@ materiel.o: ../../materiel.cpp ../../materiel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpSocket \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpsocket.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QList \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QNetworkInterface \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qnetworkinterface.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
@@ -1623,6 +1626,7 @@ materielreel.o: ../../materielreel.cpp ../../materielreel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvarlengtharray.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainerfwd.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qobject_impl.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QStringList \
 		../../tcpserveur.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QTcpServer \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qtcpserver.h \
@@ -1664,7 +1668,16 @@ materielreel.o: ../../materielreel.cpp ../../materielreel.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qelapsedtimer.h \
 		../../reglages.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtGlobal
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QtGlobal \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QThread \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qthread.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdeadlinetimer.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDateTime \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdatetime.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QRegularExpression \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qregularexpression.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/QNetworkInterface \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtNetwork/qnetworkinterface.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o materielreel.o ../../materielreel.cpp
 
 qi2cdevice.o: ../../qi2cdevice.cpp ../../qi2cdevice.h \
@@ -1879,14 +1892,9 @@ servomoteur.o: ../../servomoteur.cpp ../../servomoteur.h \
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o servomoteur.o ../../servomoteur.cpp
 
 rplidar.o: ../../rplidar.cpp ../../rplidar.h \
-		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_driver.h \
-		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_cmd.h \
-		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_protocol.h \
-		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_types.h \
-		../../reglages.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdebug.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QString \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qglobal.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig-bootstrapped.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qconfig.h \
@@ -1908,20 +1916,26 @@ rplidar.o: ../../rplidar.cpp ../../rplidar.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qmutex.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnumeric.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qversiontagging.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhash.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qchar.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
-		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstring.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qbytearray.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qrefcount.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qnamespace.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qarraydata.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringliteral.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringalgorithms.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringview.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qstringbuilder.h \
+		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_driver.h \
+		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_cmd.h \
+		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_lidar_protocol.h \
+		/opt/electronique/pi4TpInfo/sysroot/rplidar/rplidar_sdk/sdk/include/sl_types.h \
+		../../reglages.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/QDebug \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qdebug.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qalgorithms.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhash.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qiterator.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qlist.h \
+		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qhashfunctions.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qpair.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qvector.h \
 		/opt/electronique/pi4TpInfo/qt5pi/include/QtCore/qcontainertools_impl.h \

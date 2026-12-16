@@ -33,7 +33,7 @@ static QStringList portsSerie()
     return ports;
 }
 
-static ILidarDriver *chercherLidar(IChannel *&canalTrouve)
+static ILidarDriver *chercherLidar(IChannel *&canalTrouve, QString &infos)
 {
     const QStringList ports = portsSerie();
     if (ports.isEmpty()) {
@@ -75,12 +75,19 @@ static ILidarDriver *chercherLidar(IChannel *&canalTrouve)
                                  .arg(port).arg(bauds).arg(info.model).arg(info.model, 2, 16, QChar('0'))
                                  .arg(info.firmware_version >> 8).arg(info.firmware_version & 0xFF, 2, 10, QChar('0'))
                                  .arg(info.hardware_version).arg(serie);
+            infos = QString("%1 à %2 bauds, firmware %3.%4").arg(port).arg(bauds)
+                    .arg(info.firmware_version >> 8).arg(info.firmware_version & 0xFF, 2, 10, QChar('0'));
             sl_lidar_response_device_health_t sante;
-            if (SL_IS_OK(drv->getHealth(sante, 600)))
+            if (SL_IS_OK(drv->getHealth(sante, 600))) {
                 qInfo().noquote() << "Lidar : santé"
                                   << (sante.status == SL_LIDAR_STATUS_OK ? "OK" :
                                       sante.status == SL_LIDAR_STATUS_WARNING ? "AVERTISSEMENT" : "ERREUR")
                                   << "code" << sante.error_code;
+                if (sante.status != SL_LIDAR_STATUS_OK)
+                    infos += QString(", SANTÉ %1 (code %2)")
+                             .arg(sante.status == SL_LIDAR_STATUS_WARNING ? "avertissement" : "ERREUR")
+                             .arg(sante.error_code);
+            }
             canalTrouve = *c;
             return drv;
         }
@@ -92,7 +99,7 @@ static ILidarDriver *chercherLidar(IChannel *&canalTrouve)
 
 RpLidar::RpLidar()
 {
-    drv = chercherLidar(canal);
+    drv = chercherLidar(canal, infos);
     if (!drv) return;
     drv->setMotorSpeed();
     drv->startScan(false, true);

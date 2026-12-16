@@ -111,3 +111,23 @@ La conduite normale (sans argument, ou `rouler`) utilise maintenant **le PI vali
 | Trop lente en ligne droite | vitesse max en argument |
 
 Pendant la conduite, la sortie affiche deux fois par seconde : état, place devant, gauche, droite, termes P et I, direction et vitesse. **Si la voiture fait quelque chose de bizarre, copie-moi ces lignes.**
+
+## Autotest des composants (ajouté le 15/12)
+
+À chaque lancement, quel que soit le mode, le programme interroge **vraiment** chaque composant avant de faire quoi que ce soit. Il ne fait tourner ni le moteur ni le servo, donc la voiture peut être posée au sol :
+
+| Composant | Ce qui est vérifié |
+|---|---|
+| Lidar | un tour complet de mesures (au moins 60 points), port, firmware, santé |
+| Moteur MD04 (0x58) | il répond quand on relit son registre 7 (version de son logiciel) |
+| Servo | la PWM est activée et au neutre (relu dans sysfs) |
+| Batterie (0x49) | une lecture ; ATTENTION si sous `BATTERIE_MINI` |
+| Barregraphe (0x20) | il répond, et les 8 LED s'allument 0,4 s (contrôle à l'œil) |
+| 5 TFmini (0x10, 0x15 à 0x18) | chacun répond (« rien en vue » compte comme une réponse) |
+| Réseau | les 4 ports sont ouverts, adresse IP du Pi |
+
+Le résultat s'affiche en tableau dans la sortie de l'application (lignes en échec en rouge), puis le bilan : la voiture peut rouler si lidar, moteur, servo et batterie sont OK.
+
+Il part aussi vers l'interface sur le **port 1236** (nouveau, les autres ne changent pas), une trame par ligne `NOM|ETAT|détail`. Il est renvoyé à chaque connexion, et l'interface peut envoyer `AUTOTEST` pour refaire les tests (refusé pendant que la voiture roule). Le code à ajouter dans UiVoitureReelV2 est dans `sae/UiVoitureReelV2_autotest/` (ton interface avec les tests sous ON/OFF).
+
+Chaque composant a un POIDS (tableau POIDS en haut de l'autotest dans materielreel.cpp, choix d'Enzo du 16/12) : BLOQUANT (lidar, moteur, servo, batterie illisible ou sous 7,5 V) = rouge et START refusé ; MINEUR (les 5 TFmini) = orange, la voiture démarre ; INFO (barregraphe, réseau) = rouge, la voiture démarre.

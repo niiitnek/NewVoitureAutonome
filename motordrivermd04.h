@@ -17,6 +17,8 @@ public:
     bool estOk() const { return i2c.estOuvert(); }
     void setVitesse(double vitesse);  // -1 (arrière) ... +1 (avant)
     void arreter();                   // arrêt immédiat
+    // Autotest : relit un registre (7 = version du logiciel du MD04). false = ne répond pas.
+    bool lireRegistre(unsigned char registre, unsigned char &valeur) { return i2c.readRegister(registre, valeur); }
 
 private:
     QI2cDevice i2c;

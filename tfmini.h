@@ -12,10 +12,13 @@ public:
     bool estOk() const { return fichier >= 0; }
     // Distance en mm. -1 : rien en vue (plus de 13 m) ou lecture ratée.
     int lire();
+    // true si la dernière lecture a eu une réponse valide (même « rien en vue ») : pour l'autotest
+    bool aRepondu() const { return repondu; }
 
 private:
     int fichier = -1;
     int adresse;
+    bool repondu = false;
 };
 
 #endif // TFMINI_H

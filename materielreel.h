@@ -28,6 +28,10 @@ public:
     // TFmini ARRIÈRE (0x10), lu à chaque tour de lidar : mm, -1 = rien en vue
     int distanceArriere() const { return arriere; }
 
+    // Autotest de chaque composant (fait au démarrage, et sur "AUTOTEST" reçu sur le port 1236).
+    // Ne fait PAS tourner le moteur ni braquer les roues : la voiture peut être au sol.
+    QStringList autotest() override;
+
 public slots:
     void deplacer(double vitesse, double direction) override;
 

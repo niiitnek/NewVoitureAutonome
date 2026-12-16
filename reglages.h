@@ -105,7 +105,7 @@ constexpr int    DUREE_RECUL_MAX_MS = 1200;  // lidar aveugle derrière : reculs
 // Après un recul : on repart en braquant À FOND du côté libre pendant ce temps,
 // sans changer d'avis, pour vraiment sortir de la diagonale.
 constexpr int    DUREE_DEGAGEMENT_MS = 700;
-constexpr double VITESSE_MAX      = 0.40;       //augmenter pour aller plus vite (max = 1)
+constexpr double VITESSE_MAX      = 0.50;
 constexpr double VITESSE_MIN      = 0.15;  // roues en l'air ça tourne dès 0.08 (04/12) ; marge pour le poids au sol, à vérifier au sol
 constexpr double VITESSE_RECUL    = 0.18;
 constexpr int    ANGLE_BRAQUAGE_MAX = 30;  // cap (degrés) qui donne direction = 1
@@ -114,7 +114,7 @@ constexpr double LISSAGE_DIRECTION = 0.3;  // 0 = pas de lissage, 0.9 = très li
 
 // ---------------- Conduite PI (SuivreCouloir, mode « rouler ») ----------------
 // Direction : PI validé en test-pid le 10/12 (D plus tard). Remplaçables en argument.
-constexpr double PI_KP = 1.5;
+constexpr double PI_KP = 1.7;
 constexpr double PI_KI = 0.4;
 constexpr double PI_KD = 0.1;
 // Secteurs comparés par le PI : de 30° à 90° de chaque côté (comme test-pid)
@@ -135,7 +135,7 @@ constexpr double PI_VITESSE_MAX      = 0.20;
 // Rampe : la vitesse monte au plus de ça par trame lidar (~10 trames/s, donc +0.2 par seconde)
 constexpr double PI_RAMPE            = 0.02;
 // En virage à fond (direction = ±1), vitesse multipliée par (1 - 0.4) = 0.6
-constexpr double PI_FREIN_VIRAGE     = 0.3;
+constexpr double PI_FREIN_VIRAGE     = 0.4;
 // Anti-zigzag (15/12) :
 // Zone morte : écart gauche/droite plus petit que ça -> considéré comme « au milieu ».
 // 0.05 = environ 2,5 cm de décalage dans un couloir de 1 m. 0 = désactivé (version du 10/12).
@@ -149,7 +149,7 @@ constexpr double PI_LISSAGE          = 0.3;
 // à PI_DISTANCE_RECUL. PI_VIRAGE_GAIN = 0 : désactivé (version du 10/12).
 // Tourne encore trop tard : DISTANCE 1500 ou GAIN 0.8. Coupe trop les virages : 1000 ou 0.4.
 constexpr double PI_VIRAGE_DISTANCE  = 1200;
-constexpr double PI_VIRAGE_GAIN      = 0.7;
+constexpr double PI_VIRAGE_GAIN      = 0.6;
 
 } // namespace Reglages
 
